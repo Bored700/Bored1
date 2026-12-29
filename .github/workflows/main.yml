@@ -2,7 +2,7 @@ name: Build BoredOptimizer
 
 on:
   push:
-    branches: [ main, master, "1.21.11" ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -13,6 +13,11 @@ jobs:
       - name: Dosyaları al
         uses: actions/checkout@v4
 
+      - name: Zip dosyasını aç
+        run: |
+          mkdir -p source
+          unzip -o *.zip -d source
+
       - name: Java 21 kur
         uses: actions/setup-java@v4
         with:
@@ -21,13 +26,18 @@ jobs:
 
       - name: Gradle build çalıştır
         run: |
-          chmod +x gradlew
-          ./gradlew build
+          PROJECT_DIR=$(dirname "$(find source -name 'build.gradle*' | head -n 1)")
+          echo "Proje klasörü: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          if [ -f "gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew build
+          else
+            gradle build
+          fi
 
       - name: JAR dosyasını yükle
         uses: actions/upload-artifact@v4
         with:
-          name: BoredOptimizer-1.21.11
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+          name: BoredOptimizer-JAR
+          path: source/**/build/libs/*.jar
