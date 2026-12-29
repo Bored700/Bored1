@@ -1,0 +1,33 @@
+name: Build BoredOptimizer
+
+on:
+  push:
+    branches: [ main, master, "1.21.11" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Dosyaları al
+        uses: actions/checkout@v4
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Gradle build çalıştır
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+
+      - name: JAR dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: BoredOptimizer-1.21.11
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
